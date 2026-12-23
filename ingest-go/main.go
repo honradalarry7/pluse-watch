@@ -65,12 +65,11 @@ func main() {
 	}
 
 	writer := &kafka.Writer{
-		Addr:                   kafka.TCP(brokers),
-		Topic:                  topic,
-		Balancer:               &kafka.Hash{},
-		BatchTimeout:           20 * time.Millisecond,
-		RequiredAcks:           kafka.RequireOne,
-		AllowAutoTopicCreation: true,
+		Addr:         kafka.TCP(brokers),
+		Topic:        topic,
+		Balancer:     &kafka.Hash{},
+		BatchTimeout: 20 * time.Millisecond,
+		RequiredAcks: kafka.RequireOne,
 	}
 	defer writer.Close()
 
