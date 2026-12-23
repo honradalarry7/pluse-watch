@@ -1,0 +1,16 @@
+{
+  "name": "PulseWatch",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+  "postStartCommand": "docker compose up -d --build",
+  "forwardPorts": [3000, 3001, 8000, 9090],
+  "portsAttributes": {
+    "3000": { "label": "Dashboard", "onAutoForward": "openBrowser" },
+    "3001": { "label": "Grafana" },
+    "8000": { "label": "Model API docs (/docs)" },
+    "9090": { "label": "Prometheus" }
+  }
+}

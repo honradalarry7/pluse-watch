@@ -44,6 +44,13 @@ flowchart LR
   backoff, and anything still failing goes to a DLQ instead of blocking the partition.
 - **Scale-out:** topics have 6 partitions. Add `stream-processor` replicas, and Kafka rebalances partitions across them.
 
+## Run the full pipeline in your browser (GitHub Codespaces)
+
+Click **Open in GitHub Codespaces** above. The codespace builds and starts every service automatically
+(about 10 minutes on first start). Then open the **Ports** tab and click the globe icon on **3000 · Dashboard**.
+Use `docker compose ps` to check status and `docker compose logs -f stream-processor` to watch events flow.
+Codespaces is free for personal GitHub accounts within the monthly quota. Stop the codespace when you're done.
+
 ## Run it locally (free, no API keys)
 
 Needs Docker with about 6 GB of RAM.

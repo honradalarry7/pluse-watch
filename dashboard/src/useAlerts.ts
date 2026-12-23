@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { demoIncidents, nextDemoAlert } from './demo'
 import { Alert, Incident } from './types'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+const API = import.meta.env.VITE_API_URL ?? ''  // same-origin: nginx (or the Vite dev proxy) forwards /api
 export const DEMO = import.meta.env.VITE_DEMO === 'true'
 const MAX_ALERTS = 200
 const ORDER = ['low', 'medium', 'high', 'critical']

@@ -65,9 +65,8 @@ services:
     ports: ["8080:8080"]
 
   dashboard:
-    build:
-      context: ./dashboard
-      args: { VITE_API_URL: "http://localhost:8080" }
+    build: ./dashboard
+    depends_on: [alert-router]
     ports: ["3000:80"]
 
   prometheus:
