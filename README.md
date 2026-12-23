@@ -4,6 +4,8 @@ Finds breaking real-world events (earthquakes, fires, floods, violence, outages,
 stream of public posts, scores each one with **parallel multi-model inference**, groups related reports into
 **incidents**, and sends prioritized alerts to a live dashboard in **under a second**.
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/honradalarry7/pluse-watch?quickstart=1)
+
 **▶ Live demo:** https://honradalarry7.github.io/pluse-watch/ (dashboard in demo mode with a simulated stream)
 
 ![stack](https://img.shields.io/badge/Kafka-6.2-black) ![go](https://img.shields.io/badge/Go-1.17-00ADD8)
