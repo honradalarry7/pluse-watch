@@ -1,0 +1,5 @@
+apiVersion: 1
+providers:
+  - name: pulsewatch
+    folder: PulseWatch
+    options: { path: /etc/grafana/provisioning/dashboards }

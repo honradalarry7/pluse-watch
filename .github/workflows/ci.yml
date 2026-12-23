@@ -1,0 +1,32 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  model-service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: actions/setup-python@v2
+        with: { python-version: "3.9" }
+      - run: pip install torch==1.10.2+cpu -f https://download.pytorch.org/whl/torch_stable.html && pip install -r model-service/requirements.txt
+      - run: cd model-service && python train.py ../data/train.csv
+  alert-router:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: actions/setup-java@v2
+        with: { distribution: temurin, java-version: "11" }
+      - run: cd alert-router && mvn -q -B test
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: actions/setup-go@v2
+        with: { go-version: "1.17" }
+      - run: cd ingest-go && go mod tidy && go vet ./... && go build ./...
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - uses: actions/setup-node@v2
+        with: { node-version: "16" }
+      - run: cd dashboard && npm install && npm run build

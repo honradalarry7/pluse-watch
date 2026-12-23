@@ -1,0 +1,10 @@
+server:
+  port: 8080
+pulsewatch:
+  kafka-brokers: ${KAFKA_BROKERS:localhost:9092}
+  topic: scored-events
+  min-event-score: ${MIN_EVENT_SCORE:0.6}
+  incident-window-minutes: 10
+management:
+  endpoints.web.exposure.include: health,prometheus
+  metrics.tags.application: alert-router
