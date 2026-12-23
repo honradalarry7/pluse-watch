@@ -7,7 +7,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install torch==1.10.2+cpu -f https://download.pytorch.org/whl/torch_stable.html && pip install -r model-service/requirements.txt
-      - run: cd model-service && python train.py ../data/train.csv
+      - name: Train and evaluate models
+        shell: bash
+        run: |
+          cd model-service
+          python train.py ../data/train.csv > train.log 2>&1 || { echo "::error::$(tail -n 8 train.log | tr '
+' ' ')"; exit 1; }
+          cat train.log
   alert-router:
     runs-on: ubuntu-latest
     steps:
