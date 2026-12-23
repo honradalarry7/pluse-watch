@@ -79,6 +79,16 @@ TEMPLATES = {
         "Stock market crash memes are everywhere",
     ],
 }
+# Vague posts that may or may not describe a real event; labeled as the event
+# only half the time, so models learn to be uncertain on them.
+AMBIGUOUS = {
+    "fire": ["Smells like smoke around {c}, anyone know why?", "Lots of sirens heading downtown in {c}"],
+    "earthquake": ["Did the building just move? {c}", "Felt something weird just now in {c}"],
+    "flood": ["Roads look really wet near the river in {c}", "Water everywhere on my street in {c} lol"],
+    "violence": ["Heard loud bangs near {c} center, fireworks maybe?", "So many police cars in {c} right now"],
+    "outage": ["Lights flickering on and off in {c}", "Internet super slow in {c} today"],
+    "accident": ["Traffic totally stopped on the highway near {c}", "Heard a loud crash outside in {c}"],
+}
 PREFIX = ["", "", "BREAKING: ", "omg ", "Just now: ", "Anyone else? ", "UPDATE: ", "wow "]
 SUFFIX = ["", "", " #breaking", " stay safe", " !!!", " pls share", " #news", " what is happening"]
 LABEL_WEIGHTS = {"none": 0.55, "earthquake": 0.07, "fire": 0.08, "flood": 0.08,
@@ -89,9 +99,10 @@ def sample_label():
     return random.choices(list(LABEL_WEIGHTS), weights=list(LABEL_WEIGHTS.values()))[0]
 
 
-def make_post(label):
-    city, lat, lon = random.choice(CITIES)
-    body = random.choice(TEMPLATES[label]).format(c=city, m=round(random.uniform(4.5, 7.8), 1))
+def make_post(label, city_row=None, ambiguous=False):
+    city, lat, lon = city_row or random.choice(CITIES)
+    pool = AMBIGUOUS[label] if ambiguous else TEMPLATES[label]
+    body = random.choice(pool).format(c=city, m=round(random.uniform(4.5, 7.8), 1))
     text = random.choice(PREFIX) + body + random.choice(SUFFIX)
     return {"text": text, "city": city,
             "lat": round(lat + random.uniform(-0.15, 0.15), 4),
@@ -99,17 +110,42 @@ def make_post(label):
 
 
 def main():
+    events = [k for k in TEMPLATES if k != "none"]
     with open(OUT / "train.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["text", "label"])
         for _ in range(8000):
             label = sample_label()
-            w.writerow([make_post(label)["text"], label])
+            if label != "none" and random.random() < 0.2:
+                text = make_post(label, ambiguous=True)["text"]
+                label = label if random.random() < 0.5 else "none"
+            else:
+                text = make_post(label)["text"]
+            if random.random() < 0.03:  # annotation noise
+                label = random.choice(list(TEMPLATES))
+            w.writerow([text, label])
 
+    # Replay stream (~8 min at 25 msg/s): mostly chatter, scattered single reports,
+    # vague posts, and a few bursts where one city/category goes viral for a while.
+    n = 12000
+    bursts = []
+    for _ in range(10):
+        start = random.randint(0, n - 1500)
+        bursts.append((start, start + random.randint(300, 1500), random.choice(CITIES), random.choice(events)))
     sources = ["social", "social", "social", "news_rss", "sensor_feed"]
     with open(OUT / "stream.jsonl", "w", encoding="utf-8") as f:
-        for i in range(5000):
-            post = make_post(sample_label())
+        for i in range(n):
+            active = [b for b in bursts if b[0] <= i < b[1]]
+            r = random.random()
+            if active and r < 0.12 * len(active):
+                _, _, city_row, label = random.choice(active)
+                post = make_post(label, city_row)
+            elif r < 0.72:
+                post = make_post("none")
+            elif r < 0.88:
+                post = make_post(random.choice(events), ambiguous=True)
+            else:
+                post = make_post(random.choice(events))
             post.update({"id": f"evt-{i:06d}", "source": random.choice(sources)})
             f.write(json.dumps(post, ensure_ascii=False) + "\n")
 

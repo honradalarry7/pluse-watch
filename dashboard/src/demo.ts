@@ -16,19 +16,19 @@ const TEXT: Record<string, string[]> = {
   outage: ['Massive blackout across {c} right now', 'Mobile network down all over {c}'],
   accident: ['Major pileup on the expressway in {c}, multiple injured', 'Train derailed outside {c}'],
 }
-const WEIGHT: Record<string, number> = { violence: 1, earthquake: 0.95, fire: 0.85, flood: 0.8, accident: 0.75, outage: 0.6 }
+const WEIGHT: Record<string, number> = { violence: 0.85, earthquake: 0.8, fire: 0.75, flood: 0.7, accident: 0.65, outage: 0.5 }
 const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)]
 const incidents = new Map<string, Incident>()
 let seq = 0
 
 function severity(score: number, cat: string, agree: boolean, count: number): Severity {
-  const s = score * WEIGHT[cat] + (agree ? 0.05 : 0) + Math.min(0.25, Math.log10(count) * 0.15)
-  return s >= 0.95 ? 'critical' : s >= 0.8 ? 'high' : s >= 0.6 ? 'medium' : 'low'
+  const s = score * WEIGHT[cat] + (agree ? 0.05 : 0) + Math.min(0.2, Math.log10(count) * 0.1)
+  return s >= 1.0 ? 'critical' : s >= 0.85 ? 'high' : s >= 0.65 ? 'medium' : 'low'
 }
 
 export function nextDemoAlert(): Alert {
   // A few "hot" city/category pairs make incidents grow, like a real unfolding event.
-  const hot = Math.random() < 0.45
+  const hot = Math.random() < 0.3
   const [city, lat, lon] = hot ? CITIES[seq % 3 === 0 ? 1 : 0] : pick(CITIES)
   const category = hot ? (city === 'Tokyo' ? 'earthquake' : 'flood') : pick(Object.keys(TEXT))
   const now = Date.now()
@@ -37,8 +37,8 @@ export function nextDemoAlert(): Alert {
     id: `inc-${Math.random().toString(16).slice(2, 10)}`, category, city, lat, lon,
     count: 0, maxScore: 0, severity: 'low' as Severity, firstSeen: now, lastSeen: now,
   }
-  const score = 0.6 + Math.random() * 0.4
-  const agree = Math.random() < 0.85
+  const score = hot ? 0.85 + Math.random() * 0.15 : 0.6 + Math.random() * 0.4
+  const agree = score > 0.8 && Math.random() < 0.9
   inc.count += 1
   inc.lastSeen = now
   inc.maxScore = Math.max(inc.maxScore, score)

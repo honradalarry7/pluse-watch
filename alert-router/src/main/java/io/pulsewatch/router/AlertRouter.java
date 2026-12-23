@@ -37,7 +37,7 @@ import java.util.concurrent.TimeUnit;
 public class AlertRouter {
     private static final Logger log = LoggerFactory.getLogger(AlertRouter.class);
     private static final Map<String, Double> CATEGORY_WEIGHT = Map.of(
-            "violence", 1.0, "earthquake", 0.95, "fire", 0.85, "flood", 0.8, "accident", 0.75, "outage", 0.6);
+            "violence", 0.85, "earthquake", 0.8, "fire", 0.75, "flood", 0.7, "accident", 0.65, "outage", 0.5);
     private static final int RECENT_LIMIT = 300;
 
     private final ObjectMapper mapper = new ObjectMapper();
@@ -154,10 +154,10 @@ public class AlertRouter {
     static String severity(Alert a, Incident inc) {
         double s = a.eventScore * CATEGORY_WEIGHT.getOrDefault(a.category, 0.5);
         if (a.modelsAgree) s += 0.05;
-        s += Math.min(0.25, Math.log10(inc.count) * 0.15);
-        if (s >= 0.95) return "critical";
-        if (s >= 0.8) return "high";
-        if (s >= 0.6) return "medium";
+        s += Math.min(0.2, Math.log10(inc.count) * 0.1);
+        if (s >= 1.0) return "critical";
+        if (s >= 0.85) return "high";
+        if (s >= 0.65) return "medium";
         return "low";
     }
 

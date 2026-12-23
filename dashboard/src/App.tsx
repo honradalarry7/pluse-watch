@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
 import { DEMO, useAlerts } from './useAlerts'
 import { Alert, Incident } from './types'
+import { geoEquirectangular, geoPath } from 'd3-geo'
+import { feature } from 'topojson-client'
+import land from 'world-atlas/land-110m.json'
 
 const SEV_COLOR: Record<string, string> = { critical: '#e5484d', high: '#f76b15', medium: '#ffb224', low: '#46a758' }
 const ICON: Record<string, string> = { earthquake: '🌐', fire: '🔥', flood: '🌊', violence: '🚨', outage: '⚡', accident: '🚧' }
@@ -10,20 +13,24 @@ function ago(ts: number) {
   return s < 60 ? `${s}s ago` : `${Math.round(s / 60)}m ago`
 }
 
+const projection = geoEquirectangular().fitSize([720, 360], { type: 'Sphere' } as any)
+const toPath = geoPath(projection)
+const LAND = toPath(feature(land as any, (land as any).objects.land) as any) || ''
+
 function WorldMap({ incidents }: { incidents: Incident[] }) {
-  const x = (lon: number) => ((lon + 180) / 360) * 720
-  const y = (lat: number) => ((90 - lat) / 180) * 360
   return (
     <svg viewBox="0 0 720 360" className="map" role="img" aria-label="Incident map">
-      {[-60, -30, 0, 30, 60].map(l => <line key={`la${l}`} x1={0} x2={720} y1={y(l)} y2={y(l)} className="grid" />)}
-      {[-120, -60, 0, 60, 120].map(l => <line key={`lo${l}`} y1={0} y2={360} x1={x(l)} x2={x(l)} className="grid" />)}
-      {incidents.map(i => (
-        <g key={i.id} transform={`translate(${x(i.lon)},${y(i.lat)})`}>
-          <circle r={4 + Math.min(18, Math.sqrt(i.count) * 3)} fill={SEV_COLOR[i.severity]} opacity={0.35} className="pulse" />
-          <circle r={3.5} fill={SEV_COLOR[i.severity]} />
-          <title>{`${i.category} · ${i.city} · ${i.count} reports`}</title>
-        </g>
-      ))}
+      <path d={LAND} className="land" />
+      {incidents.map(i => {
+        const [x, y] = projection([i.lon, i.lat]) || [0, 0]
+        return (
+          <g key={i.id} transform={`translate(${x},${y})`}>
+            <circle r={4 + Math.min(18, Math.sqrt(i.count) * 3)} fill={SEV_COLOR[i.severity]} opacity={0.35} className="pulse" />
+            <circle r={3.5} fill={SEV_COLOR[i.severity]} />
+            <title>{`${i.category} · ${i.city} · ${i.count} reports`}</title>
+          </g>
+        )
+      })}
     </svg>
   )
 }
