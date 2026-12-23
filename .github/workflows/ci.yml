@@ -11,8 +11,7 @@ jobs:
         shell: bash
         run: |
           cd model-service
-          python train.py ../data/train.csv > train.log 2>&1 || { echo "::error::$(tail -n 8 train.log | tr '
-' ' ')"; exit 1; }
+          python train.py ../data/train.csv > train.log 2>&1 || { echo "::error::$(tail -n 8 train.log | tr '\n' ' ')"; exit 1; }
           cat train.log
   alert-router:
     runs-on: ubuntu-latest
