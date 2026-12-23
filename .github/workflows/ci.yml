@@ -3,7 +3,7 @@ on: [push, pull_request]
 jobs:
   model-service:
     runs-on: ubuntu-latest
-    container: python:3.9-slim
+    container: python:3.9-slim-bullseye
     steps:
       - uses: actions/checkout@v4
       - run: pip install torch==1.10.2+cpu -f https://download.pytorch.org/whl/torch_stable.html && pip install -r model-service/requirements.txt
